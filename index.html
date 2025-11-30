@@ -1,0 +1,1321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Affidavit Review Assistant</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 16px;
+            opacity: 0.9;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0;
+            min-height: 600px;
+        }
+
+        .document-section {
+            padding: 30px;
+            border-right: 2px solid #e0e0e0;
+            overflow-y: auto;
+            max-height: 700px;
+        }
+
+        .review-section {
+            padding: 30px;
+            background: #f8f9fa;
+            overflow-y: auto;
+            max-height: 700px;
+        }
+
+        .section-title {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: #333;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .section-title::before {
+            content: '';
+            width: 4px;
+            height: 24px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 2px;
+        }
+
+        textarea {
+            width: 100%;
+            min-height: 400px;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            line-height: 1.6;
+            resize: vertical;
+            transition: border-color 0.3s;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: white;
+            color: #667eea;
+            border: 2px solid #667eea;
+        }
+
+        .btn-secondary:hover {
+            background: #667eea;
+            color: white;
+        }
+
+        .checklist {
+            margin-top: 20px;
+        }
+
+        .checklist-category {
+            margin-bottom: 25px;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        }
+
+        .category-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #667eea;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .checklist-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            padding: 12px;
+            margin-bottom: 8px;
+            border-radius: 6px;
+            transition: background 0.2s;
+            cursor: pointer;
+        }
+
+        .checklist-item:hover {
+            background: #f0f0f0;
+        }
+
+        .checklist-item.checked {
+            background: #e8f5e9;
+        }
+
+        .checklist-item input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+            flex-shrink: 0;
+            margin-top: 2px;
+        }
+
+        .checklist-item label {
+            flex: 1;
+            cursor: pointer;
+            line-height: 1.5;
+            color: #333;
+        }
+
+        .checklist-item.checked label {
+            color: #666;
+            text-decoration: line-through;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e0e0e0;
+            border-radius: 4px;
+            overflow: hidden;
+            margin-bottom: 20px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            transition: width 0.3s;
+            border-radius: 4px;
+        }
+
+        .progress-text {
+            text-align: center;
+            margin-bottom: 10px;
+            font-size: 14px;
+            color: #666;
+            font-weight: 600;
+        }
+
+        .notes-section {
+            margin-top: 20px;
+        }
+
+        .notes-input {
+            width: 100%;
+            min-height: 150px;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-family: inherit;
+            font-size: 14px;
+            resize: vertical;
+        }
+
+        .notes-input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .saved-notes {
+            margin-top: 15px;
+        }
+
+        .note-item {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        }
+
+        .note-item .note-time {
+            font-size: 12px;
+            color: #999;
+            margin-bottom: 8px;
+        }
+
+        .note-item .note-text {
+            color: #333;
+            line-height: 1.5;
+        }
+
+        .summary-card {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        }
+
+        .summary-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .summary-item:last-child {
+            border-bottom: none;
+        }
+
+        .summary-label {
+            color: #666;
+            font-weight: 500;
+        }
+
+        .summary-value {
+            color: #333;
+            font-weight: 600;
+        }
+
+        .alert {
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .alert-warning {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            color: #856404;
+        }
+
+        .alert-success {
+            background: #d4edda;
+            border-left: 4px solid #28a745;
+            color: #155724;
+        }
+
+        /* Tablet styles */
+        @media (max-width: 968px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+
+            .document-section {
+                border-right: none;
+                border-bottom: 2px solid #e0e0e0;
+                max-height: 500px;
+            }
+
+            .review-section {
+                max-height: none;
+            }
+
+            .header h1 {
+                font-size: 24px;
+            }
+
+            .header p {
+                font-size: 14px;
+            }
+        }
+
+        /* Mobile styles */
+        @media (max-width: 640px) {
+            body {
+                padding: 10px;
+            }
+
+            .container {
+                border-radius: 12px;
+            }
+
+            .header {
+                padding: 20px 15px;
+            }
+
+            .header h1 {
+                font-size: 20px;
+                line-height: 1.3;
+            }
+
+            .header p {
+                font-size: 13px;
+                line-height: 1.4;
+            }
+
+            .document-section,
+            .review-section {
+                padding: 15px;
+                max-height: none;
+            }
+
+            .section-title {
+                font-size: 18px;
+                margin-bottom: 15px;
+            }
+
+            textarea {
+                min-height: 300px;
+                font-size: 13px;
+                padding: 12px;
+            }
+
+            .button-group {
+                flex-direction: column;
+                gap: 8px;
+            }
+
+            button {
+                width: 100%;
+                justify-content: center;
+                padding: 14px 20px;
+                font-size: 15px;
+            }
+
+            .checklist-category {
+                padding: 15px;
+                margin-bottom: 15px;
+            }
+
+            .category-title {
+                font-size: 15px;
+                margin-bottom: 12px;
+            }
+
+            .checklist-item {
+                padding: 10px 8px;
+                margin-bottom: 6px;
+            }
+
+            .checklist-item label {
+                font-size: 14px;
+                line-height: 1.4;
+            }
+
+            .checklist-item input[type="checkbox"] {
+                width: 18px;
+                height: 18px;
+            }
+
+            .summary-card {
+                padding: 15px;
+                margin-bottom: 15px;
+            }
+
+            .summary-item {
+                padding: 8px 0;
+                font-size: 14px;
+            }
+
+            .notes-input {
+                min-height: 120px;
+                font-size: 14px;
+                padding: 10px;
+            }
+
+            .note-item {
+                padding: 12px;
+                margin-bottom: 8px;
+            }
+
+            .note-item .note-time {
+                font-size: 11px;
+            }
+
+            .note-item .note-text {
+                font-size: 14px;
+            }
+
+            .alert {
+                padding: 12px;
+                font-size: 13px;
+                line-height: 1.4;
+            }
+
+            .progress-text {
+                font-size: 13px;
+                margin-bottom: 8px;
+            }
+
+            .progress-bar {
+                height: 6px;
+                margin-bottom: 15px;
+            }
+        }
+
+        /* Small mobile devices */
+        @media (max-width: 375px) {
+            .header h1 {
+                font-size: 18px;
+            }
+
+            .header p {
+                font-size: 12px;
+            }
+
+            .section-title {
+                font-size: 16px;
+            }
+
+            textarea {
+                min-height: 250px;
+                font-size: 12px;
+            }
+
+            .checklist-item label {
+                font-size: 13px;
+            }
+
+            button {
+                padding: 12px 16px;
+                font-size: 14px;
+            }
+        }
+
+        /* Touch-friendly improvements for mobile */
+        @media (hover: none) and (pointer: coarse) {
+            .checklist-item {
+                min-height: 44px;
+                display: flex;
+                align-items: center;
+            }
+
+            button {
+                min-height: 48px;
+            }
+
+            .checklist-item input[type="checkbox"] {
+                min-width: 22px;
+                min-height: 22px;
+            }
+        }
+
+        .icon {
+            display: inline-block;
+            width: 18px;
+            height: 18px;
+        }
+
+        .export-options {
+            display: none;
+            position: absolute;
+            background: white;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            padding: 8px;
+            z-index: 100;
+            margin-top: 5px;
+        }
+
+        .export-options.show {
+            display: block;
+        }
+
+        .export-option {
+            padding: 10px 15px;
+            cursor: pointer;
+            border-radius: 4px;
+            transition: background 0.2s;
+            white-space: nowrap;
+        }
+
+        .export-option:hover {
+            background: #f0f0f0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>⚖️ Construction Dispute Affidavit Review - Philippines</h1>
+            <p>Company vs. Contractor case review based on Philippine Civil Code & Rules of Court</p>
+        </div>
+
+        <div class="main-content">
+            <!-- Document Section -->
+            <div class="document-section">
+                <div class="section-title">📄 Affidavit Document</div>
+                
+                <textarea id="documentText" placeholder="Paste or type the construction dispute affidavit here...
+
+Must Include for Construction Cases:
+✓ Corporate affiant's authority (Board Resolution/SPA)
+✓ Construction contract details and amount
+✓ Scope of work and building specifications
+✓ Timeline, completion date, NTP date
+✓ Specific breaches (delays, defects, abandonment)
+✓ Payment history with amounts and receipts
+✓ Demand letters with dates
+✓ Liquidated damages computation
+✓ Supporting documents (plans, permits, inspection reports)
+✓ Photographs of defects/site condition
+✓ All annexes properly marked and attached"></textarea>
+
+                <div class="button-group">
+                    <button class="btn-primary" onclick="analyzeDocument()">
+                        🔍 Analyze Document
+                    </button>
+                    <button class="btn-secondary" onclick="clearDocument()">
+                        🗑️ Clear
+                    </button>
+                    <button class="btn-secondary" onclick="loadSample()">
+                        📋 Load Sample
+                    </button>
+                </div>
+            </div>
+
+            <!-- Review Section -->
+            <div class="review-section">
+                <div class="section-title">✅ Review Checklist</div>
+
+                <div class="progress-text">
+                    Review Progress: <span id="progressPercent">0%</span>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+                </div>
+
+                <div id="alertContainer"></div>
+
+                <div class="summary-card" id="summaryCard" style="display: none;">
+                    <div class="summary-item">
+                        <span class="summary-label">Word Count:</span>
+                        <span class="summary-value" id="wordCount">0</span>
+                    </div>
+                    <div class="summary-item">
+                        <span class="summary-label">Paragraphs:</span>
+                        <span class="summary-value" id="paragraphCount">0</span>
+                    </div>
+                    <div class="summary-item">
+                        <span class="summary-label">Items Checked:</span>
+                        <span class="summary-value" id="checkedCount">0 / 0</span>
+                    </div>
+                </div>
+
+                <div class="checklist" id="checklist">
+                    <!-- Checklist will be generated here -->
+                </div>
+
+                <div class="notes-section">
+                    <div class="section-title">📝 Review Notes</div>
+                    <textarea class="notes-input" id="notesInput" placeholder="Add notes, concerns, or recommendations..."></textarea>
+                    <div class="button-group">
+                        <button class="btn-primary" onclick="saveNote()">
+                            💾 Save Note
+                        </button>
+                        <button class="btn-secondary" onclick="exportReport()">
+                            📊 Export TXT
+                        </button>
+                        <button class="btn-secondary" onclick="printReport()">
+                            🖨️ Print Report
+                        </button>
+                        <button class="btn-secondary" onclick="resetChecklist()" style="background: #dc3545; color: white; border: none;">
+                            🔄 Reset Checklist
+                        </button>
+                    </div>
+                    <div class="saved-notes" id="savedNotes"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Checklist structure - Philippines Legal Standards (Construction Dispute Focus)
+        const checklistData = [
+            {
+                category: "Format & Structure (Philippine Rules)",
+                icon: "📋",
+                items: [
+                    "Document titled 'AFFIDAVIT' or 'SINUMPAANG SALAYSAY'",
+                    "Case number and title properly cited (if applicable)",
+                    "Court or agency jurisdiction stated (RTC for construction disputes)",
+                    "Proper paragraph numbering in Arabic numerals",
+                    "All pages numbered and initialed by affiant",
+                    "Annexes marked properly (Annex 'A', 'B', etc.)"
+                ]
+            },
+            {
+                category: "Affiant Information (Rules of Court)",
+                icon: "👤",
+                items: [
+                    "Affiant's complete name and position in company",
+                    "Age and civil status stated",
+                    "Residence/business address with barangay and city",
+                    "Citizenship declared",
+                    "Authority to execute affidavit on behalf of company stated",
+                    "Board resolution or SPA attached if signing for corporation",
+                    "Valid government-issued ID presented to notary"
+                ]
+            },
+            {
+                category: "Contract Details & Documentation",
+                icon: "📄",
+                items: [
+                    "Construction contract attached as annex with date",
+                    "Contract amount clearly stated (in pesos)",
+                    "Scope of work detailed (building specifications, plans)",
+                    "Project timeline/completion date specified",
+                    "Payment terms and schedule documented",
+                    "Amendments or change orders attached",
+                    "Notice to Proceed (NTP) date indicated",
+                    "Approved building plans referenced"
+                ]
+            },
+            {
+                category: "Performance & Breach Issues",
+                icon: "⚠️",
+                items: [
+                    "Specific acts of breach or non-performance detailed",
+                    "Dates of alleged violations specified",
+                    "Delay periods quantified (days/months)",
+                    "Quality defects described with specificity",
+                    "Non-compliance with plans/specifications stated",
+                    "Written notices of defects/delays attached",
+                    "Response (or lack thereof) from contractor documented",
+                    "Photographic evidence of defects referenced"
+                ]
+            },
+            {
+                category: "Financial Claims & Damages",
+                icon: "💰",
+                items: [
+                    "Total contract price stated",
+                    "Amounts paid documented with receipts/checks",
+                    "Balance due or overpayment calculated",
+                    "Liquidated damages computed (if applicable)",
+                    "Additional costs incurred itemized",
+                    "Completion bond details included (if applicable)",
+                    "Retention money amounts specified",
+                    "Supporting financial documents attached (OR, checks, vouchers)"
+                ]
+            },
+            {
+                category: "Construction-Specific Evidence",
+                icon: "🏗️",
+                items: [
+                    "Building permit copy attached",
+                    "Approved architectural/engineering plans included",
+                    "Progress billing statements attached",
+                    "Inspection reports referenced",
+                    "Material delivery receipts included",
+                    "Test results for concrete/materials (if relevant)",
+                    "Photographs of construction site/defects dated",
+                    "Correspondence (emails, letters) with contractor attached",
+                    "Minutes of meetings or site conferences included"
+                ]
+            },
+            {
+                category: "Jurat & Notarization (2004 Rules on Notarial Practice)",
+                icon: "⚖️",
+                items: [
+                    "Jurat clause: 'SUBSCRIBED AND SWORN to before me...'",
+                    "Date and place of execution indicated",
+                    "Affiant's signature above printed name",
+                    "Statement of ID type and number",
+                    "Notary Public's signature and printed name",
+                    "Notary's commission details (number, expiry date)",
+                    "PTR number and details current for the year",
+                    "IBP number current for the year",
+                    "Notarial seal affixed and legible",
+                    "Doc. No., Page No., Book No., Series of year indicated"
+                ]
+            },
+            {
+                category: "Corporate Requirements (For Company Affiants)",
+                icon: "🏢",
+                items: [
+                    "Corporate affiant's authority to sign established",
+                    "Secretary's Certificate or Board Resolution attached",
+                    "Company registration documents (if required)",
+                    "Special Power of Attorney (if applicable)",
+                    "Proof of corporate existence (SEC Certificate)",
+                    "Company letterhead or official document used"
+                ]
+            },
+            {
+                category: "Compliance & Quality Check",
+                icon: "✨",
+                items: [
+                    "No spelling or grammatical errors",
+                    "Consistent terminology throughout",
+                    "No contradictions in statements",
+                    "All monetary amounts in Philippine Pesos (₱)",
+                    "Technical construction terms properly used",
+                    "Timeline chronologically accurate",
+                    "Original affidavit available for submission",
+                    "No alterations or erasures",
+                    "All annexes properly authenticated in text",
+                    "Complies with Civil Code provisions on construction contracts"
+                ]
+            }
+        ];
+
+        // State management
+        let notes = [];
+        let checklistState = {};
+
+        // Initialize
+        function init() {
+            renderChecklist();
+            loadState();
+            updateProgress();
+        }
+
+        // Render checklist
+        function renderChecklist() {
+            const container = document.getElementById('checklist');
+            container.innerHTML = '';
+
+            checklistData.forEach((category, catIndex) => {
+                const categoryDiv = document.createElement('div');
+                categoryDiv.className = 'checklist-category';
+                
+                const titleDiv = document.createElement('div');
+                titleDiv.className = 'category-title';
+                titleDiv.textContent = `${category.icon} ${category.category}`;
+                categoryDiv.appendChild(titleDiv);
+
+                category.items.forEach((item, itemIndex) => {
+                    const itemDiv = document.createElement('div');
+                    itemDiv.className = 'checklist-item';
+                    const itemId = `check-${catIndex}-${itemIndex}`;
+                    
+                    const checkbox = document.createElement('input');
+                    checkbox.type = 'checkbox';
+                    checkbox.id = itemId;
+                    checkbox.checked = checklistState[itemId] || false;
+                    checkbox.onchange = () => toggleItem(itemId);
+
+                    const label = document.createElement('label');
+                    label.htmlFor = itemId;
+                    label.textContent = item;
+
+                    itemDiv.appendChild(checkbox);
+                    itemDiv.appendChild(label);
+                    
+                    if (checkbox.checked) {
+                        itemDiv.classList.add('checked');
+                    }
+
+                    itemDiv.onclick = (e) => {
+                        if (e.target !== checkbox) {
+                            checkbox.checked = !checkbox.checked;
+                            toggleItem(itemId);
+                        }
+                    };
+
+                    categoryDiv.appendChild(itemDiv);
+                });
+
+                container.appendChild(categoryDiv);
+            });
+        }
+
+        // Toggle checklist item
+        function toggleItem(itemId) {
+            const checkbox = document.getElementById(itemId);
+            checklistState[itemId] = checkbox.checked;
+            
+            const itemDiv = checkbox.parentElement;
+            if (checkbox.checked) {
+                itemDiv.classList.add('checked');
+            } else {
+                itemDiv.classList.remove('checked');
+            }
+
+            saveState();
+            updateProgress();
+        }
+
+        // Update progress with visual feedback
+        function updateProgress() {
+            const totalItems = checklistData.reduce((sum, cat) => sum + cat.items.length, 0);
+            const checkedItems = Object.values(checklistState).filter(v => v).length;
+            const percentage = totalItems > 0 ? Math.round((checkedItems / totalItems) * 100) : 0;
+
+            document.getElementById('progressFill').style.width = percentage + '%';
+            document.getElementById('progressPercent').textContent = percentage + '%';
+            document.getElementById('checkedCount').textContent = `${checkedItems} / ${totalItems}`;
+
+            // Add completion badge
+            const alertContainer = document.getElementById('alertContainer');
+            if (percentage === 100) {
+                alertContainer.innerHTML = `
+                    <div class="alert alert-success">
+                        ✅ <strong>Review Complete!</strong> All ${totalItems} checklist items have been verified. You may now proceed with filing.
+                    </div>
+                    <span class="completion-badge complete">✓ Ready for Filing</span>
+                `;
+            } else if (percentage >= 75) {
+                alertContainer.innerHTML = `
+                    <div class="alert alert-warning">
+                        ⚠️ <strong>Almost Complete:</strong> ${totalItems - checkedItems} items remaining (${percentage}% complete).
+                    </div>
+                    <span class="completion-badge incomplete">⚡ In Progress</span>
+                `;
+            } else if (percentage > 0) {
+                alertContainer.innerHTML = `
+                    <div class="alert alert-warning">
+                        📋 <strong>Review in Progress:</strong> ${totalItems - checkedItems} of ${totalItems} items remaining.
+                    </div>
+                    <span class="completion-badge incomplete">🔍 Under Review</span>
+                `;
+            } else {
+                alertContainer.innerHTML = `
+                    <span class="completion-badge not-started">📝 Not Started</span>
+                    <p class="help-text">Tip: Click "Analyze Document" to auto-check obvious items and get statistics.</p>
+                `;
+            }
+        }
+
+        // Analyze document
+        function analyzeDocument() {
+            const text = document.getElementById('documentText').value.trim();
+            
+            if (!text) {
+                alert('Please enter document text to analyze.');
+                return;
+            }
+
+            // Calculate statistics
+            const wordCount = text.split(/\s+/).length;
+            const paragraphCount = text.split(/\n\n+/).filter(p => p.trim()).length;
+
+            document.getElementById('wordCount').textContent = wordCount;
+            document.getElementById('paragraphCount').textContent = paragraphCount;
+            document.getElementById('summaryCard').style.display = 'block';
+
+            // Auto-check some obvious items based on content analysis
+            const lowerText = text.toLowerCase();
+            
+            // Format checks
+            if (lowerText.includes('affidavit') || lowerText.includes('sinumpaang salaysay')) {
+                autoCheck(0, 0); // Title check
+            }
+            
+            // Corporate checks
+            if (lowerText.includes('board resolution') || lowerText.includes('secretary\'s certificate')) {
+                autoCheck(7, 1); // Board resolution attached
+            }
+            if (lowerText.includes('president') || lowerText.includes('ceo') || lowerText.includes('authorized representative')) {
+                autoCheck(1, 1); // Position stated
+                autoCheck(7, 0); // Authority established
+            }
+            
+            // Contract checks
+            if (lowerText.includes('construction agreement') || lowerText.includes('construction contract')) {
+                autoCheck(2, 0); // Contract attached
+            }
+            if (lowerText.match(/₱[\d,]+/) || lowerText.match(/pesos/)) {
+                autoCheck(2, 1); // Contract amount stated
+            }
+            if (lowerText.includes('notice to proceed') || lowerText.includes('ntp')) {
+                autoCheck(2, 6); // NTP indicated
+            }
+            
+            // Breach documentation
+            if (lowerText.includes('demand letter') || lowerText.includes('demand dated')) {
+                autoCheck(3, 6); // Written notices attached
+            }
+            if (lowerText.includes('photograph') || lowerText.includes('photo') || lowerText.includes('picture')) {
+                autoCheck(3, 7); // Photographic evidence
+            }
+            
+            // Financial documentation
+            if (lowerText.includes('official receipt') || lowerText.includes('receipt no')) {
+                autoCheck(4, 1); // Payments documented
+            }
+            if (lowerText.includes('liquidated damages')) {
+                autoCheck(4, 3); // Liquidated damages computed
+            }
+            
+            // Construction documents
+            if (lowerText.includes('building permit')) {
+                autoCheck(5, 0); // Building permit
+            }
+            if (lowerText.includes('approved plan') || lowerText.includes('architectural plan')) {
+                autoCheck(5, 1); // Approved plans
+            }
+            if (lowerText.includes('inspection report')) {
+                autoCheck(5, 3); // Inspection reports
+            }
+            
+            // Notarization checks
+            if (lowerText.includes('subscribed and sworn')) {
+                autoCheck(6, 0); // Jurat clause
+            }
+            if (lowerText.match(/doc\.\s*no/i)) {
+                autoCheck(6, 9); // Doc No. indicated
+            }
+            if (lowerText.includes('notary public')) {
+                autoCheck(6, 4); // Notary signature
+            }
+            if (lowerText.match(/ptr\s*no/i)) {
+                autoCheck(6, 6); // PTR number
+            }
+            if (lowerText.match(/ibp\s*no/i)) {
+                autoCheck(6, 7); // IBP number
+            }
+
+            updateProgress();
+        }
+
+        // Auto-check item
+        function autoCheck(catIndex, itemIndex) {
+            const itemId = `check-${catIndex}-${itemIndex}`;
+            const checkbox = document.getElementById(itemId);
+            if (checkbox && !checkbox.checked) {
+                checkbox.checked = true;
+                toggleItem(itemId);
+            }
+        }
+
+        // Reset checklist
+        function resetChecklist() {
+            if (confirm('Reset all checklist items? This will uncheck all items but preserve your notes.')) {
+                checklistState = {};
+                renderChecklist();
+                updateProgress();
+                saveState();
+            }
+        }
+
+        // Print-friendly export
+        function printReport() {
+            const printWindow = window.open('', '_blank');
+            const documentText = document.getElementById('documentText').value;
+            const totalItems = checklistData.reduce((sum, cat) => sum + cat.items.length, 0);
+            const checkedItems = Object.values(checklistState).filter(v => v).length;
+            const percentage = Math.round((checkedItems / totalItems) * 100);
+
+            let printContent = `
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Affidavit Review Report</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 40px; line-height: 1.6; }
+        h1 { color: #333; border-bottom: 3px solid #667eea; padding-bottom: 10px; }
+        h2 { color: #667eea; margin-top: 30px; }
+        .summary { background: #f8f9fa; padding: 20px; margin: 20px 0; border-left: 4px solid #667eea; }
+        .category { margin: 20px 0; page-break-inside: avoid; }
+        .category-title { font-weight: bold; font-size: 16px; color: #667eea; margin-bottom: 10px; }
+        .checklist-item { margin: 8px 0 8px 20px; }
+        .checked { color: #28a745; }
+        .unchecked { color: #dc3545; }
+        .notes-section { margin-top: 30px; }
+        .note { background: #fff3cd; padding: 15px; margin: 10px 0; border-radius: 5px; }
+        @media print { 
+            body { padding: 20px; }
+            button { display: none; }
+        }
+    </style>
+</head>
+<body>
+    <h1>🏗️ Construction Dispute Affidavit Review Report</h1>
+    <p><strong>Generated:</strong> ${new Date().toLocaleString('en-PH', { timeZone: 'Asia/Manila' })}</p>
+    
+    <div class="summary">
+        <h2>Review Summary</h2>
+        <p><strong>Completion:</strong> ${percentage}% (${checkedItems} of ${totalItems} items checked)</p>
+        <p><strong>Word Count:</strong> ${document.getElementById('wordCount').textContent || 'N/A'}</p>
+        <p><strong>Paragraphs:</strong> ${document.getElementById('paragraphCount').textContent || 'N/A'}</p>
+        <p><strong>Status:</strong> ${percentage === 100 ? '✅ Complete' : '⚠️ Incomplete - Review remaining items'}</p>
+    </div>
+    
+    <h2>Checklist Results</h2>
+`;
+
+            checklistData.forEach((category, catIndex) => {
+                printContent += `
+    <div class="category">
+        <div class="category-title">${category.icon} ${category.category}</div>
+`;
+                category.items.forEach((item, itemIndex) => {
+                    const itemId = `check-${catIndex}-${itemIndex}`;
+                    const checked = checklistState[itemId];
+                    const status = checked ? '✓' : '✗';
+                    const className = checked ? 'checked' : 'unchecked';
+                    printContent += `        <div class="checklist-item ${className}">[${status}] ${item}</div>\n`;
+                });
+                printContent += `    </div>\n`;
+            });
+
+            if (notes.length > 0) {
+                printContent += `
+    <div class="notes-section">
+        <h2>Review Notes</h2>
+`;
+                notes.forEach(note => {
+                    printContent += `
+        <div class="note">
+            <strong>${note.timestamp}</strong><br>
+            ${note.text}
+        </div>
+`;
+                });
+                printContent += `    </div>\n`;
+            }
+
+            printContent += `
+    <button onclick="window.print()" style="margin-top: 30px; padding: 12px 24px; background: #667eea; color: white; border: none; border-radius: 8px; cursor: pointer; font-size: 16px;">🖨️ Print This Report</button>
+</body>
+</html>
+`;
+
+            printWindow.document.write(printContent);
+            printWindow.document.close();
+        }
+
+        // Clear document
+        function clearDocument() {
+            if (confirm('Clear document text? Your checklist and notes will be preserved.')) {
+                document.getElementById('documentText').value = '';
+                document.getElementById('summaryCard').style.display = 'none';
+            }
+        }
+
+        // Load sample affidavit - Philippine Construction Dispute Format
+        function loadSample() {
+            const sample = `AFFIDAVIT
+
+REPUBLIKA NG PILIPINAS   )
+LUNGSOD NG MAKATI           ) S.S.
+
+                                    AFFIDAVIT OF CORPORATE REPRESENTATIVE
+
+I, ROBERTO M. SANTOS, Filipino, of legal age, married, and with business address at 789 Ayala Avenue, Makati City, after having been duly sworn in accordance with law, hereby depose and state:
+
+1. That I am the President and Chief Executive Officer of ABC DEVELOPMENT CORPORATION, a corporation duly organized and existing under Philippine laws, with principal office at the address stated above;
+
+2. That I am duly authorized by the Board of Directors to execute this Affidavit on behalf of the Corporation, as evidenced by the Board Resolution dated November 15, 2024, a certified true copy of which is attached hereto as Annex "A";
+
+3. That I have personal knowledge of the facts herein stated, having been directly involved in the supervision and management of the construction project subject of this affidavit;
+
+CONSTRUCTION CONTRACT
+
+4. That on March 1, 2023, our Corporation entered into a Construction Agreement with XYZ BUILDERS, INC., represented by its President, Mr. Pedro Garcia, for the construction of a Five (5)-Storey Commercial Building located at Lot 15, Block 3, Bonifacio Global City, Taguig City, for the total contract price of FIFTY MILLION PESOS (₱50,000,000.00), a certified true copy of said Construction Agreement is attached as Annex "B";
+
+5. That the agreed scope of work includes complete architectural, structural, mechanical, electrical, and plumbing works in accordance with the approved building plans and specifications prepared by ABC Architects & Associates, copies of which are attached as Annex "C";
+
+6. That per the contract, the project completion date was set for March 1, 2024 (twelve months from Notice to Proceed), with liquidated damages of One Percent (1%) of the total contract price for every month of delay;
+
+7. That we issued the Notice to Proceed on March 15, 2023, a copy of which is attached as Annex "D";
+
+CONTRACTOR'S BREACH AND NON-PERFORMANCE
+
+8. That despite repeated demands and extensions granted, XYZ BUILDERS failed to complete the project by the agreed completion date of March 1, 2024;
+
+9. That as of the date of this affidavit (November 30, 2024), the project is only Seventy Percent (70%) complete, based on the latest inspection report dated November 20, 2024, attached as Annex "E";
+
+10. That the contractor has committed the following specific breaches:
+
+    a) Failed to follow approved building plans, resulting in structural deviations;
+    b) Used substandard materials contrary to specifications;
+    c) Abandoned the construction site since October 1, 2024;
+    d) Failed to deploy sufficient manpower and equipment;
+    e) Did not secure required permits for certain works;
+
+11. That the structural deviations and use of substandard materials are documented in the Engineering Inspection Report dated September 15, 2024, conducted by our independent structural engineer, Engr. Maria Clara Reyes, attached as Annex "F";
+
+12. That photographic evidence of the defective works and abandoned site are attached hereto as Annex "G" (pages 1-20);
+
+DEMANDS AND CORRESPONDENCE
+
+13. That we sent formal written demand letters to XYZ BUILDERS on the following dates:
+    a) First Demand - April 15, 2024 (Annex "H")
+    b) Second Demand - June 1, 2024 (Annex "I")
+    c) Final Demand - August 15, 2024 (Annex "J")
+
+14. That despite these demands, XYZ BUILDERS failed to remedy the defects or resume work;
+
+FINANCIAL MATTERS
+
+15. That we have paid the contractor a total of THIRTY-FIVE MILLION PESOS (₱35,000,000.00) representing 70% of the contract price, as evidenced by the following:
+    a) Progress Billing No. 1 - ₱10,000,000 (Annex "K")
+    b) Progress Billing No. 2 - ₱12,500,000 (Annex "L")
+    c) Progress Billing No. 3 - ₱12,500,000 (Annex "M")
+
+16. That copies of Official Receipts and Manager's Checks are attached as Annex "N";
+
+17. That we are withholding the retention money of FIVE MILLION PESOS (₱5,000,000.00) representing 10% of the contract price;
+
+18. That due to the delay of nine (9) months (March to November 2024), we are entitled to liquidated damages amounting to FOUR MILLION FIVE HUNDRED THOUSAND PESOS (₱4,500,000.00);
+
+19. That we have incurred additional expenses for security, supervision, and financing costs totaling TWO MILLION PESOS (₱2,000,000.00), supported by vouchers attached as Annex "O";
+
+SUPPORTING DOCUMENTS
+
+20. That the following additional documents are attached:
+    a) Building Permit - Annex "P"
+    b) SEC Certificate of XYZ BUILDERS - Annex "Q"
+    c) Performance Bond - Annex "R"
+    d) Site meeting minutes (5 meetings) - Annex "S"
+    e) Delivery receipts of materials - Annex "T"
+
+21. That I am executing this Affidavit to support our Complaint for Breach of Contract, Specific Performance, and Damages against XYZ BUILDERS, INC. to be filed before the Regional Trial Court of Makati City;
+
+22. That all statements herein are true and correct based on my personal knowledge and the official records of ABC Development Corporation.
+
+IN WITNESS WHEREOF, I have hereunto affixed my signature this 30th day of November 2024 in Makati City, Philippines.
+
+
+                                    _________________________________
+                                    ROBERTO M. SANTOS
+                                    President and CEO
+                                    ABC Development Corporation
+                                    Affiant
+
+
+SUBSCRIBED AND SWORN to before me this 30th day of November 2024 in Makati City, Philippines. Affiant presented to me his Driver's License No. N01-23-456789 issued on January 15, 2023 in Makati City.
+
+
+Doc. No. 245;
+Page No. 50;
+Book No. VIII;
+Series of 2024.
+
+                                    _________________________________
+                                    ATTY. JOSEPHINE R. CRUZ
+                                    Notary Public
+                                    Until December 31, 2025
+                                    Roll No. 54321
+                                    PTR No. 9876543 / 01-05-2024 / Makati
+                                    IBP No. 1234567 / 01-03-2024 / Makati
+
+[NOTARIAL SEAL]`;
+
+            document.getElementById('documentText').value = sample;
+            analyzeDocument();
+        }
+
+        // Save note
+        function saveNote() {
+            const noteText = document.getElementById('notesInput').value.trim();
+            
+            if (!noteText) {
+                alert('Please enter a note to save.');
+                return;
+            }
+
+            const note = {
+                text: noteText,
+                timestamp: new Date().toLocaleString()
+            };
+
+            notes.push(note);
+            document.getElementById('notesInput').value = '';
+            renderNotes();
+            saveState();
+        }
+
+        // Render notes
+        function renderNotes() {
+            const container = document.getElementById('savedNotes');
+            
+            if (notes.length === 0) {
+                container.innerHTML = '';
+                return;
+            }
+
+            container.innerHTML = notes.map((note, index) => `
+                <div class="note-item">
+                    <div class="note-time">${note.timestamp}</div>
+                    <div class="note-text">${note.text}</div>
+                </div>
+            `).reverse().join('');
+        }
+
+        // Export report
+        function exportReport() {
+            const documentText = document.getElementById('documentText').value;
+            const totalItems = checklistData.reduce((sum, cat) => sum + cat.items.length, 0);
+            const checkedItems = Object.values(checklistState).filter(v => v).length;
+            const percentage = Math.round((checkedItems / totalItems) * 100);
+
+            let report = `AFFIDAVIT REVIEW REPORT
+Generated: ${new Date().toLocaleString()}
+
+========================================
+REVIEW SUMMARY
+========================================
+Completion: ${percentage}%
+Items Checked: ${checkedItems} / ${totalItems}
+Word Count: ${document.getElementById('wordCount').textContent}
+Paragraphs: ${document.getElementById('paragraphCount').textContent}
+
+========================================
+CHECKLIST RESULTS
+========================================
+`;
+
+            checklistData.forEach((category, catIndex) => {
+                report += `\n${category.category}\n${'-'.repeat(category.category.length)}\n`;
+                category.items.forEach((item, itemIndex) => {
+                    const itemId = `check-${catIndex}-${itemIndex}`;
+                    const checked = checklistState[itemId] ? '[✓]' : '[ ]';
+                    report += `${checked} ${item}\n`;
+                });
+            });
+
+            if (notes.length > 0) {
+                report += `\n========================================\nREVIEW NOTES\n========================================\n`;
+                notes.forEach(note => {
+                    report += `\n[${note.timestamp}]\n${note.text}\n`;
+                });
+            }
+
+            // Create downloadable file
+            const blob = new Blob([report], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `affidavit-review-${Date.now()}.txt`;
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        // Save state to memory
+        function saveState() {
+            // In a real application, this would save to a backend
+            // For this demo, state persists only during the session
+        }
+
+        // Load state from memory
+        function loadState() {
+            // In a real application, this would load from a backend
+            renderNotes();
+        }
+
+        // Initialize on load
+        init();
+    </script>
+</body>
+</html>
